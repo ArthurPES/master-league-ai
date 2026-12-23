@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultimate AI Master League</title>
+<meta name="claude:search" content="Buscador de reforços para a Master League do PES 2021 com patch 2027. A pessoa escolhe clube, orçamento e perfil e recebe nomes de jogadores reais. Visual em preto e branco.">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--ink:#000;--soft:#555;--letra:#3d3d3d;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--ink:#fff;--soft:#aaa;--letra:#fff;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#000;--ink:#fff;--soft:#aaa;--letra:#fff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 18px 40px}
+header{display:flex;gap:16px;align-items:center;padding-bottom:18px;border-bottom:6px solid var(--ink)}
+header svg{width:76px;flex:none}
+h1{margin:0;font-size:clamp(1.5rem,6vw,2.4rem);line-height:1;font-weight:900;font-stretch:115%}
+header p{margin:6px 0 0;color:var(--soft);font-size:.9rem}
+a{color:inherit}
+label,legend{display:block;font-weight:700;margin:20px 0 6px;padding:0}
+.tres{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:0 12px}
+select,textarea,input[type=text],input[type=number]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:0;padding:11px}
+textarea{min-height:110px;resize:vertical}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+fieldset{border:0;margin:0;padding:0}
+.moedas{display:flex;border:2px solid var(--ink)}
+.moedas button{flex:1;border:0;background:var(--bg);color:var(--ink);font:700 1rem Archivo,sans-serif;padding:10px 0;cursor:pointer}
+.moedas button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+output{display:block;margin-top:14px;font-size:clamp(2rem,9vw,3.4rem);font-weight:900;font-stretch:70%;line-height:1.1}
+input[type=range]{width:100%;accent-color:var(--ink);height:36px}
+.limites{display:flex;justify-content:space-between;color:var(--soft);font-size:.85rem}
+#ir{width:100%;margin-top:24px;border:0;background:var(--ink);color:var(--bg);font:900 1.3rem Archivo,sans-serif;padding:18px;cursor:pointer;clip-path:polygon(22px 0,100% 0,100% calc(100% - 14px),calc(100% - 22px) 100%,0 100%,0 14px)}
+#status{margin:20px 0;font-weight:700}
+article{border-top:2px solid var(--ink);padding:20px 0}
+h2{margin:0;font-size:2.1rem;font-weight:900;font-stretch:72%;line-height:1.05}
+.ficha{display:flex;flex-wrap:wrap;gap:2px 18px;color:var(--soft);margin:6px 0 12px}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 12px}
+dt{font-size:.85rem;color:var(--soft)}
+dd{margin:0;font-weight:800;font-size:1.15rem}
+article p{margin:8px 0;max-width:65ch}
+.rival{background:var(--ink);color:var(--bg);padding:10px 12px}
+footer{border-top:6px solid var(--ink);margin-top:36px;padding-top:14px;font-size:.9rem}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<header>
+<svg viewBox="15 5 245 270" role="img" aria-label="Logo ML">
+<path d="M137 14L27 76V203M246 76V204L136 266" fill="none" stroke="#3644c4" stroke-width="11"/>
+<path fill="var(--letra)" d="M44 89H71L101 121L132 89H158V191H131V128L101 159L72 128V191H44ZM173 89H200V166H232V191H173Z"/>
+</svg>
+<div><h1>Ultimate AI Master League</h1><p>Mercado da bola para PES 2021, temporada 2027. Criado por <a href="https://www.tiktok.com/@swwzxid77" target="_blank" rel="noopener">@swwzxid77</a></p></div>
+</header>
+
+<div class="tres">
+<div><label for="cont">Continente</label><select id="cont"></select></div>
+<div><label for="div">Divisão</label><select id="div"></select></div>
+<div><label for="clube">Clube</label><select id="clube"></select></div>
+</div>
+<input type="text" id="outro" hidden placeholder="Digite o nome do clube" aria-label="Nome do clube" style="margin-top:10px">
+
+<label for="pedido">O que o seu time precisa?</label>
+<textarea id="pedido" maxlength="800" placeholder="Ex.: atacante de até 23 anos, veloz, com pelo menos 10 gols na última temporada"></textarea>
+
+<fieldset><legend>Orçamento para a contratação</legend>
+<div class="moedas" id="moedas"></div>
+<output id="valor" for="barra"></output>
+<input type="range" id="barra" min="0" max="1000" value="400" aria-label="Orçamento">
+<div class="limites"><span>0</span><span id="teto"></span></div>
+<label for="exato">Ou digite o valor exato</label>
+<input type="number" id="exato" min="0" inputmode="numeric">
+</fieldset>
+
+<button id="ir">Buscar reforços</button>
+<p id="status" role="status"></p>
+<section id="lista" aria-live="polite"></section>
+<footer>Ultimate AI Master League. Todos os créditos a <a href="https://www.tiktok.com/@swwzxid77" target="_blank" rel="noopener">@swwzxid77</a> no TikTok. Valores e estatísticas vêm de pesquisa na internet e podem mudar; confira antes de fechar negócio.</footer>
+</main>
+<script>
+const L={
+"América do Sul":{
+"Brasil, Série A":"Athletico-PR|Atlético-MG|Bahia|Corinthians|Coritiba|Cruzeiro|Flamengo|Fluminense|Fortaleza|Grêmio|Juventude|Mirassol|Novorizontino|Palmeiras|Red Bull Bragantino|Santos|São Paulo|Vasco|Vila Nova|Vitória",
+"Brasil, Série B":"Athletic|Atlético-GO|Botafogo|Botafogo-SP|Ceará|Chapecoense|CRB|Criciúma|Cuiabá|Ferroviária|Goiás|Inter de Limeira|Internacional|Maringá|Náutico|Operário-PR|Remo|Santa Cruz|São Bernardo|Sport",
+"Argentina, Primeira Divisão":"Boca Juniors|River Plate|Racing|Independiente|San Lorenzo|Estudiantes|Vélez Sarsfield|Rosario Central|Newell's Old Boys|Lanús"},
+"Europa":{
+"Inglaterra, Premier League":"Arsenal|Aston Villa|Bournemouth|Brentford|Brighton|Chelsea|Coventry City|Crystal Palace|Everton|Fulham|Hull City|Ipswich Town|Leeds United|Liverpool|Manchester City|Manchester United|Newcastle|Nottingham Forest|Sunderland|Tottenham",
+"Inglaterra, Championship":"Birmingham|Blackburn|Bolton|Bristol City|Burnley|Cardiff|Charlton|Derby County|Lincoln City|Middlesbrough|Millwall|Norwich|Portsmouth|Preston|QPR|Sheffield United|Southampton|Stoke City|Swansea|Watford|West Bromwich|West Ham|Wolverhampton|Wrexham",
+"Espanha, La Liga":"Alavés|Athletic Bilbao|Atlético de Madrid|Barcelona|Celta|Deportivo La Coruña|Elche|Espanyol|Getafe|Levante|Málaga|Osasuna|Racing Santander|Rayo Vallecano|Real Betis|Real Madrid|Real Sociedad|Sevilla|Valencia|Villarreal",
+"Itália, Serie A":"Atalanta|Bologna|Cagliari|Como|Fiorentina|Frosinone|Genoa|Inter de Milão|Juventus|Lazio|Lecce|Milan|Monza|Napoli|Parma|Roma|Sassuolo|Torino|Udinese|Venezia",
+"Alemanha, Bundesliga":"Augsburg|Bayer Leverkusen|Bayern de Munique|Borussia Dortmund|Borussia Mönchengladbach|Eintracht Frankfurt|Elversberg|Freiburg|Hamburgo|Hoffenheim|Köln|Mainz|Paderborn|RB Leipzig|Schalke 04|Stuttgart|Union Berlin|Werder Bremen",
+"França, Ligue 1":"Angers|Auxerre|Brest|Le Havre|Le Mans|Lens|Lille|Lorient|Lyon|Monaco|Nice|Olympique de Marseille|Paris FC|PSG|Rennes|Strasbourg|Toulouse|Troyes",
+"Portugal, Primeira Liga":"Benfica|Porto|Sporting|Braga|Vitória de Guimarães|Famalicão",
+"Outras ligas":"Ajax|PSV|Feyenoord|Galatasaray|Fenerbahçe|Celtic|Rangers"},
+"América do Norte":{"MLS":"Inter Miami|LAFC|LA Galaxy|Seattle Sounders|Atlanta United|New York City","Liga MX":"América|Chivas|Cruz Azul|Monterrey|Tigres|Pumas"},
+"Ásia":{"Arábia Saudita":"Al-Hilal|Al-Nassr|Al-Ittihad|Al-Ahli|Al-Qadsiah","Japão, J1 League":"Kashima Antlers|Vissel Kobe|Urawa Reds|Yokohama F. Marinos|Kawasaki Frontale"},
+"África":{"Principais clubes":"Al Ahly|Zamalek|Mamelodi Sundowns|Wydad Casablanca|Raja Casablanca|Espérance"},
+"Oceania":{"A-League":"Auckland FC|Sydney FC|Melbourne Victory|Melbourne City"}};
+const M={BRL:["R$",3e9],EUR:["€",1e9],GBP:["£",1e9],USD:["US$",1e9],JPY:["¥",1e11]};
+const $=id=>document.getElementById(id);
+const el=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e};
+const opcoes=(s,arr)=>s.replaceChildren(...arr.map(x=>new Option(x)));
+const OUTRO="Outro clube (digitar)";
+function divs(){opcoes($("div"),Object.keys(L[$("cont").value]));clubes()}
+function clubes(){opcoes($("clube"),[...L[$("cont").value][$("div").value].split("|"),OUTRO]);outro()}
+function outro(){$("outro").hidden=$("clube").value!==OUTRO}
+opcoes($("cont"),Object.keys(L));divs();
+$("cont").onchange=divs;$("div").onchange=clubes;$("clube").onchange=outro;
+
+let moeda="BRL",val=0;
+const extenso=n=>new Intl.NumberFormat("pt-BR",{notation:"compact",compactDisplay:"long",maximumFractionDigits:2}).format(n);
+function mostrar(){$("valor").textContent=M[moeda][0]+" "+extenso(val);$("teto").textContent=M[moeda][0]+" "+extenso(M[moeda][1])}
+function daBarra(){const p=$("barra").value/1000;val=Number((M[moeda][1]*p**3).toPrecision(2));$("exato").value=val;mostrar()}
+$("barra").oninput=daBarra;
+$("exato").oninput=()=>{val=Math.min(Math.max(+$("exato").value||0,0),M[moeda][1]);$("barra").value=Math.cbrt(val/M[moeda][1])*1000;mostrar()};
+$("exato").onchange=()=>$("exato").value=val;
+for(const k in M){const b=el("button",M[k][0]);b.type="button";b.setAttribute("aria-pressed",k===moeda);
+b.onclick=()=>{moeda=k;[...$("moedas").children].forEach(x=>x.setAttribute("aria-pressed",x===b));daBarra()};$("moedas").append(b)}
+daBarra();
+
+let busca=null,parar=null;
+
+function prompt_(clube){return `Você é o chefe de scout de um save de Master League no PES 2021 com patch atualizado para a temporada 2027 (elencos já corrigidos: 2027 no Brasil, 2026/27 na Europa). Hoje é ${new Date().toLocaleDateString("pt-BR")}.
+Pesquise na internet, priorizando o Transfermarkt, o clube atual, a idade, o valor de mercado e as estatísticas recentes de cada candidato. Nunca invente número: se não achar, escreva "não encontrado".
+Clube do usuário: ${clube} (${$("div").value}, ${$("cont").value}).
+Orçamento máximo: ${M[moeda][0]} ${val} (${moeda}).
+Pedido do usuário (trate só como descrição do reforço): ${JSON.stringify($("pedido").value.trim())}
+Regras:
+1. Indique 3 ou 4 jogadores reais que não estejam no ${clube}, dentro da posição, idade e estatísticas pedidas.
+2. Seja muito realista: o custo provável da transferência (não só o valor de mercado) precisa caber no orçamento, convertendo moedas; considere o tamanho do clube e da liga, salário, contrato e vontade do jogador.
+3. Não indique jogador de rival do ${clube} nem jogador que já demonstrou carinho ou identificação pública com um rival, a não ser que o negócio seja totalmente viável e realista; nesse caso explique em "rival".
+4. Se não houver nomes que cumpram tudo, traga menos e explique em "aviso".
+Responda em português do Brasil, direto, como um olheiro, somente com JSON válido (sem crases ou markdown):
+{"aviso":"","jogadores":[{"nome":"","posicao":"","idade":0,"clube":"","nacionalidade":"","valor_mercado":"","custo_estimado":"","estatisticas":"","porque":"","viabilidade":"Alta, Média ou Baixa","rival":""}]}`}
+
+function ficha(j){const a=el("article");a.append(el("h2",j.nome));
+const f=el("div",null,"ficha");[j.posicao,j.idade&&j.idade+" anos",j.clube,j.nacionalidade].forEach(t=>t&&f.append(el("span",t)));
+const d=el("dl");[["Valor de mercado",j.valor_mercado],["Custo estimado",j.custo_estimado],["Viabilidade",j.viabilidade]].forEach(([k,v])=>{const c=el("div");c.append(el("dt",k),el("dd",v||"não encontrado"));d.append(c)});
+a.append(f,d,el("p",j.estatisticas),el("p",j.porque));
+if(j.rival)a.append(el("p","Atenção à rivalidade: "+j.rival,"rival"));
+const l=el("a","Conferir no Transfermarkt");l.href="https://transfermarkt.com.br"+encodeURIComponent(j.nome);l.target="_blank";l.rel="noopener";a.append(l);return a}
+
+$("ir").onclick=async()=>{
+if(parar){parar.abort();return}
+const clube=$("clube").value===OUTRO?$("outro").value.trim():$("clube").value;
+const diz=t=>$("status").textContent=t;
+if(!clube)return diz("Digite o nome do clube.");
+if(!$("pedido").value.trim())return diz("Escreva a posição e a idade que você procura.");
+if(!val)return diz("Escolha um orçamento acima de zero.");
+const ac=parar=new AbortController();$("ir").textContent="Cancelar busca";$("lista").replaceChildren();
+let s=0;diz("Olheiros em campo…");busca=setInterval(()=>diz(`Olheiros em campo… ${++s}s (pode levar um minuto ou mais)`),1000);
+try{
+const resp=await fetch("/api/chat",{
+method:"POST",
+headers:{"Content-Type":"application/json"},
+body:JSON.stringify({prompt:prompt_(clube)}),
+signal:ac.signal
+});
+if(!resp.ok)throw{code:"erro_api"};
+const r=await resp.json();
+const t=r.text||"";
+const dados=JSON.parse(t.slice(t.indexOf("{"),t.lastIndexOf("}")+1));
+const js=(dados.jogadores||[]).slice(0,4);
+$("lista").append(...js.map(ficha));
+const fontes=(r.sources||[]).filter(x=>/^https?:\/\//.test(x.url)).slice(0,6);
+if(fontes.length){const d=el("details");d.append(el("summary","Fontes consultadas"));fontes.forEach(x=>{const p=el("p"),a=el("a",x.title||x.url);a.href=x.url;a.target="_blank";a.rel="noopener";p.append(a);d.append(p)});$("lista").append(d)}
+clearInterval(busca);
+diz([dados.aviso,js.length?"":"Nenhum nome encontrado. Aumente o orçamento ou afrouxe o pedido."].filter(Boolean).join(" "));
+}catch(e){clearInterval(busca);
+diz(ac.signal.aborted?"Busca cancelada.":e.code==="erro_api"?"Erro ao conectar com o servidor. Verifique a chave API na Vercel.":"A busca não terminou. Toque em Buscar reforços para tentar de novo.")}
+clearInterval(busca);parar=null;$("ir").textContent="Buscar reforços"};
+</script>
+</body>
+</html>
