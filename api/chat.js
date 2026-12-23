@@ -7,7 +7,7 @@ export default async function handler(req, res) {
     const { prompt } = req.body;
     const apiKey = process.env.GEMINI_API_KEY;
         const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-    const path = '/v1beta/models/gemini-3.5-flash:generateContent';
+    const path = '/v1beta/models/gemini-2.5-flash:generateContent';
     const url = 'https://' + host + path + '?key=' + apiKey;
     const response = await fetch(url, {
       method: 'POST',
